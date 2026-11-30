@@ -54,6 +54,38 @@ or run locally with the scripts of this repository, as described below.
 
 4. Check the installation with the test of [Testing](#testing).
 
+### Installation with Bioconda
+
+COPLA2 is also available as a Bioconda package, which installs the scripts and their
+dependencies (with graph-tool 2.68 and BinDash 2.3, the versions COPLA2 was tested with)
+without cloning the repository:
+
+```bash
+conda create -n copla2 -c conda-forge -c bioconda copla2
+conda activate copla2
+```
+
+The package also installs the manifests of the reference databases and the test plasmids
+in `$CONDA_PREFIX/share/copla2/`. The RefSeq 224 database can be prepared inside the
+environment, with `copla2_setup_db.py
+$CONDA_PREFIX/share/copla2/databases/Copla_RS224_v1.0 --download -n 8`, but it is then
+deleted when the environment is removed or recreated. To keep it (about 48 GB), copy its
+manifest first into an empty directory outside the environment and run
+`copla2_setup_db.py` on that directory:
+
+```bash
+mkdir -p dbs/Copla_RS224_v1.0
+cp $CONDA_PREFIX/share/copla2/databases/Copla_RS224_v1.0/manifest.json \
+    dbs/Copla_RS224_v1.0/
+copla2_setup_db.py dbs/Copla_RS224_v1.0 --download -n 8
+```
+
+The commands of [Usage](#usage) and [Testing](#testing) are then run without `bin/` and
+with `dbs/Copla_RS224_v1.0` instead of `databases/Copla_RS224`; the test files are in
+`$CONDA_PREFIX/share/copla2/test/`. The Bioconda package resolves other versions of
+dependencies such as Python or BLAST+, so the PTUs match those of `test/expected/` but the
+scores may differ slightly; use the spec files above to reproduce them exactly.
+
 ## Usage
 
 The commands below classify the plasmids of `plasmids.fna` with 8 processors, writing the
